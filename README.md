@@ -1,3 +1,6 @@
+
+# Note - Please find the README for solution in app folder(delete this comment after reading)
+
 ## :warning: Please read these instructions carefully and entirely first
 * Clone this repository to your local machine.
 * Use your IDE of choice to complete the assignment.

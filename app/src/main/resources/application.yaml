@@ -1,0 +1,14 @@
+shoppingCart:
+  priceApi:
+    baseUrl: https://equalexperts.github.io
+    endPoint: /backend-take-home-test-data/{product}.json
+
+  calculation:
+      tax-rate: 12.5
+      scale: 2
+
+
+
+
+
+
