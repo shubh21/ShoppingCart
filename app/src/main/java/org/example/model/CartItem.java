@@ -5,23 +5,23 @@ import java.util.Objects;
 
 public class CartItem {
 
-    private final String productName;
+    private final Product productName;
     private int quantity;
     private BigDecimal unitPrice;
 
-    public CartItem(String productName){
+    public CartItem(Product productName){
         this.productName = productName;
         this.quantity = 0;
         this.unitPrice = BigDecimal.ZERO;
     }
 
-    public CartItem(String productName, int quantity, BigDecimal unitPrice) {
+    public CartItem(Product productName, int quantity, BigDecimal unitPrice) {
         this.productName = productName;
         this.quantity = quantity;
         this.unitPrice = unitPrice;
     }
 
-    public String getProductName() {
+    public Product getProductName() {
         return productName;
     }
 

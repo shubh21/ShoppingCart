@@ -2,7 +2,6 @@ package org.example.controller;
 
 import com.google.common.base.Strings;
 import jakarta.validation.Valid;
-import org.example.service.ShoppingCartRegistry;
 import org.example.service.ShoppingCartService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,21 +24,19 @@ public class ShoppingCartController {
     }
 
     @PostMapping
-    public ResponseEntity<ShoppingCartResponse> product(@Valid @RequestBody ShoppingCartAddRequest shoppingCartAddRequest){
+    public ResponseEntity<ShoppingCartResponse> addToCart(@Valid @RequestBody ShoppingCartAddRequest shoppingCartAddRequest){
         return new ResponseEntity<>
-                (shoppingCartService
-                        .addProduct(Strings.isNullOrEmpty(shoppingCartAddRequest.shoppingCartId())
-                                        ? defaultShoppingCartId: shoppingCartAddRequest.shoppingCartId(),
+                (shoppingCartService.addProduct(
+                        Strings.isNullOrEmpty(shoppingCartAddRequest.shoppingCartId())?defaultShoppingCartId:shoppingCartAddRequest.shoppingCartId(),
                         shoppingCartAddRequest.productName(),
                         shoppingCartAddRequest.quantity()
-                ), HttpStatus.ACCEPTED);
+                ), HttpStatus.CREATED);
     }
 
     @GetMapping
     public ResponseEntity<ShoppingCartResponse> shoppingCart(@RequestParam(value = "shoppingCartId", required = false) String shoppingCartId){
         return new ResponseEntity<>
-                (shoppingCartService.getCartState(ShoppingCartRegistry
-                        .registerShoppingCart(Strings.isNullOrEmpty(shoppingCartId)?defaultShoppingCartId:shoppingCartId)),
+                (shoppingCartService.getCartState(Strings.isNullOrEmpty(shoppingCartId)?defaultShoppingCartId:shoppingCartId),
                         HttpStatus.OK);
     }
 }

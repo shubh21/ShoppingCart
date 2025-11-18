@@ -4,14 +4,17 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
+import org.example.model.Product;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.junit.jupiter.MockitoExtension;
+
 import java.util.Set;
+
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -20,8 +23,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class ShoppingCartAddRequestTest{
 
     private static Validator validator;
-    private final static String PRODUCT_ERROR_MSG = "Product name cannot be blank";
-
 
     @BeforeEach
     void setup(){
@@ -33,7 +34,7 @@ public class ShoppingCartAddRequestTest{
     @Test
     void givenValidParameters_whenCreateValidRequest_thenValidShoppingCartAddRequestShouldCreate() {
         // Given
-        String productName = "cheerios";
+        Product productName = Product.CORNFLAKES;
         int validQuantity = 2;
         String validCartId = "cart-123";
 
@@ -51,49 +52,33 @@ public class ShoppingCartAddRequestTest{
 
     @NullAndEmptySource
     @ParameterizedTest
-    void givenNullOrEmptyProductName_whenCrateShoppingCartAddRequest_thenShoppingCartAddRequestShouldFail(String productName) {
-        // Given
-        ShoppingCartAddRequest request = new ShoppingCartAddRequest(productName, 1, "cart-123");
+    void givenNullOrEmptyProductName_whenCrateShoppingCartAddRequest_thenCreateRequestShouldThrowException(String productName) {
 
-        // When
-        Set<ConstraintViolation<ShoppingCartAddRequest>> violations = validator.validate(request);
-
-        // Then
-        assertEquals(violations.size(), 1);
-        ConstraintViolation<ShoppingCartAddRequest> violation = violations.iterator().next();
-        assertEquals(PRODUCT_ERROR_MSG, violation.getMessage());
-        assertEquals("productName", violation.getPropertyPath().toString());
+        assertThatThrownBy(() -> new ShoppingCartAddRequest(Product.fromValue(productName),1, "cart-123"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(String.format("Invalid product name %s",productName));
     }
 
 
     @Test
-    void givenProductNameIsBlankOnly_whenCrateShoppingCartAddRequest_thenShoppingCartAddRequestShouldFail() {
-        // Given
-        ShoppingCartAddRequest request = new ShoppingCartAddRequest("   ", 1, "cart-123");
-
-        // When
-        Set<ConstraintViolation<ShoppingCartAddRequest>> violations = validator.validate(request);
-
-        // Then
-        assertEquals(violations.size(),1);
-        ConstraintViolation<ShoppingCartAddRequest> violation = violations.iterator().next();
-        assertEquals(PRODUCT_ERROR_MSG, violation.getMessage());
-        assertEquals("productName", violation.getPropertyPath().toString());
+    void givenProductNameIsBlankOnly_whenCrateShoppingCartAddRequest_thenCreateRequestShouldThrowException() {
+        assertThatThrownBy(() -> new ShoppingCartAddRequest(Product.fromValue(" "),1, "cart-123"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(String.format("Invalid product name %s"," "));
     }
 
     @Test
     void givenNegativeQuantity_whenCreateShoppingCartAddRequest_thenValidShoppingCartAddRequestShouldCreate() {
         // Given: quantity has no validation, so negative is allowed
         String shoppingCartId = "cart-123";
-        String productName = "weetabix";
-        ShoppingCartAddRequest request = new ShoppingCartAddRequest(productName, -5, shoppingCartId);
+        ShoppingCartAddRequest request = new ShoppingCartAddRequest(Product.WEETABIX, -5, shoppingCartId);
 
         // When
         Set<ConstraintViolation<ShoppingCartAddRequest>> violations = validator.validate(request);
 
         assertTrue(violations.isEmpty());
         assertEquals(-5, request.quantity());
-        assertEquals(productName, request.productName());
+        assertEquals(Product.WEETABIX, request.productName());
         assertEquals(shoppingCartId, request.shoppingCartId());
 
     }
@@ -102,7 +87,7 @@ public class ShoppingCartAddRequestTest{
     void givenZeroQuantity_whenCreateShoppingCartAddRequest_thenShoppingCartAddRequestShouldFail() {
         // Given
         ShoppingCartAddRequest request =
-                new ShoppingCartAddRequest("cheerios", 0, "cart-123");
+                new ShoppingCartAddRequest(Product.CHEERIOS, 0, "cart-123");
 
         // When
         Set<ConstraintViolation<ShoppingCartAddRequest>> violations = validator.validate(request);
@@ -111,15 +96,14 @@ public class ShoppingCartAddRequestTest{
         assertEquals(1, violations.size());
         ConstraintViolation<ShoppingCartAddRequest> violation = violations.iterator().next();
 
-        assertEquals("Quantity cannot be zero", violation.getMessage());
+        assertEquals("Quantity can not be Zero/0", violation.getMessage());
     }
 
     @Test
     void givenNullShoppingCartId_whenCreateShoppingCartAddRequest_thenShoppingCartAddRequestShouldCreate() {
         // Given
         int quantity = 1;
-        String productName = "cheerios";
-        ShoppingCartAddRequest request = new ShoppingCartAddRequest(productName, quantity, null);
+        ShoppingCartAddRequest request = new ShoppingCartAddRequest(Product.CHEERIOS, quantity, null);
 
         // When
         Set<ConstraintViolation<ShoppingCartAddRequest>> violations = validator.validate(request);
@@ -128,7 +112,7 @@ public class ShoppingCartAddRequestTest{
         assertTrue(violations.isEmpty());
         assertNull(request.shoppingCartId());
         assertEquals(quantity, request.quantity());
-        assertEquals(productName, request.productName());
+        assertEquals(Product.CHEERIOS, request.productName());
     }
 
 }

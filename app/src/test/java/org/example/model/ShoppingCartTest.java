@@ -26,7 +26,7 @@ public class ShoppingCartTest {
     @Test
     void givenCartId_whenShoppingCartIsConstructed_thenDefaultCartShouldBeCreated() {
 
-        //Given- When
+        //Given When
         ShoppingCart cart = new ShoppingCart(DEFAULT_SHOPPING_CART_ID);
 
         // Then
@@ -55,13 +55,13 @@ public class ShoppingCartTest {
     void givenShoppingCartObject_whenGetCartItemsIsCalled_thenShouldReturnUnmodifiableCopy() {
         // Given
         ShoppingCart cart = new ShoppingCart(DEFAULT_SHOPPING_CART_ID);
-        Map<String, CartItem> items = cart.getCartItems();
+        Map<Product, CartItem> items = cart.getCartItems();
 
         // When & Then
         assertNotNull(items);
         assertTrue(items.isEmpty());
         assertThatThrownBy(
-                () -> items.put("key", new CartItem("test")))
+                () -> items.put(Product.FROSTIES, new CartItem(Product.FROSTIES)))
                 .isInstanceOf(UnsupportedOperationException.class);
     }
 
@@ -69,14 +69,14 @@ public class ShoppingCartTest {
     void givenShoppingCart_whenNewItemIsAdded_thenAddItemToShoppingCart() {
         // Given
         ShoppingCart cart = new ShoppingCart(DEFAULT_SHOPPING_CART_ID);
-        String productName = "cheerios";
+        Product productName = Product.CHEERIOS;
         int quantity = 2;
 
         // When
         cart.addOrMergeItems(productName, quantity, DEFAULT_UNIT_PRICE);
 
         // Then
-        Map<String, CartItem> items = cart.getCartItems();
+        Map<Product, CartItem> items = cart.getCartItems();
         assertEquals(1, items.size());
         CartItem item = items.get(productName);
         assertNotNull(item);
@@ -88,7 +88,7 @@ public class ShoppingCartTest {
     void givenShoppingCart_whenMergeInExistingItems_thenMergeNewItemToCart() {
         // Given
         ShoppingCart cart = new ShoppingCart(DEFAULT_SHOPPING_CART_ID);
-        String productName = "cheerios";
+        Product productName = Product.CHEERIOS;
 
         int initialQuantity = 1;
         cart.addOrMergeItems(productName, initialQuantity, DEFAULT_UNIT_PRICE);
@@ -99,7 +99,7 @@ public class ShoppingCartTest {
         // When
         cart.addOrMergeItems(productName, additionalQuantity, DEFAULT_UNIT_PRICE);
         // Then
-        Map<String, CartItem> items = cart.getCartItems();
+        Map<Product, CartItem> items = cart.getCartItems();
         assertEquals(1, items.size());
         CartItem item = items.get(productName);
         assertNotNull(item);
@@ -113,16 +113,16 @@ public class ShoppingCartTest {
         ShoppingCart cart = new ShoppingCart(DEFAULT_SHOPPING_CART_ID);
 
         // When
-        cart.addOrMergeItems("cheerios", 1, DEFAULT_UNIT_PRICE);
-        cart.addOrMergeItems("weetabix", 2, DEFAULT_UNIT_PRICE);
+        cart.addOrMergeItems(Product.CHEERIOS, 1, DEFAULT_UNIT_PRICE);
+        cart.addOrMergeItems(Product.WEETABIX, 2, DEFAULT_UNIT_PRICE);
 
         // Then
-        Map<String, CartItem> items = cart.getCartItems();
+        Map<Product, CartItem> items = cart.getCartItems();
         assertEquals(2, items.size());
-        assertTrue(items.containsKey("cheerios"));
-        assertTrue(items.containsKey("weetabix"));
-        assertEquals(1, items.get("cheerios").getQuantity());
-        assertEquals(2, items.get("weetabix").getQuantity());
+        assertTrue(items.containsKey(Product.CHEERIOS));
+        assertTrue(items.containsKey(Product.WEETABIX));
+        assertEquals(1, items.get(Product.CHEERIOS).getQuantity());
+        assertEquals(2, items.get(Product.WEETABIX).getQuantity());
     }
 
     @Test
@@ -131,29 +131,29 @@ public class ShoppingCartTest {
         ShoppingCart cart = new ShoppingCart(DEFAULT_SHOPPING_CART_ID);
 
         // When
-        cart.addOrMergeItems("cheerios", 1, DEFAULT_UNIT_PRICE);
-        cart.addOrMergeItems("cheerios", 2, DEFAULT_UNIT_PRICE); // Merge to 2
-        cart.addOrMergeItems("weetabix", 2, DEFAULT_UNIT_PRICE);
+        cart.addOrMergeItems(Product.CHEERIOS, 1, DEFAULT_UNIT_PRICE);
+        cart.addOrMergeItems(Product.CHEERIOS, 2, DEFAULT_UNIT_PRICE); // Merge to 2
+        cart.addOrMergeItems(Product.WEETABIX, 2, DEFAULT_UNIT_PRICE);
         // Then
-        Map<String, CartItem> items = cart.getCartItems();
+        Map<Product, CartItem> items = cart.getCartItems();
         assertEquals(2, items.size());
-        assertEquals(3, items.get("cheerios").getQuantity());
-        assertEquals(2, items.get("weetabix").getQuantity());
+        assertEquals(3, items.get(Product.CHEERIOS).getQuantity());
+        assertEquals(2, items.get(Product.WEETABIX).getQuantity());
     }
 
 
 
     @ParameterizedTest
     @NullAndEmptySource
-    void givenShoppingCart_whenAddOrMergeItemWithInvalidProductName_thenThrowException(String productNam) {
+    void givenShoppingCart_whenAddOrMergeItemWithInvalidProductName_thenThrowException(String productName) {
         // Given
         ShoppingCart cart = new ShoppingCart(DEFAULT_SHOPPING_CART_ID);
         int quantity = 1;
 
         // When & Then
-        assertThatThrownBy(() -> cart.addOrMergeItems(productNam, quantity, DEFAULT_UNIT_PRICE))
+        assertThatThrownBy(() -> cart.addOrMergeItems(Product.fromValue(productName), quantity, DEFAULT_UNIT_PRICE))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Invalid product name :%s".formatted(productNam));
+                .hasMessage("Invalid product name %s".formatted(productName));
     }
 
     @ParameterizedTest
@@ -161,7 +161,7 @@ public class ShoppingCartTest {
     void givenShoppingCart_WhenAddOrMergeItemsWithNegativeUnitPrice_thenShouldThrowException(int negativePrice) {
         // Given
         ShoppingCart cart = new ShoppingCart(DEFAULT_SHOPPING_CART_ID);
-        String productName = "cheerios";
+        Product productName = Product.CHEERIOS;
         int quantity = 1;
         BigDecimal unitPrice = new BigDecimal(negativePrice);
 
@@ -179,7 +179,7 @@ public class ShoppingCartTest {
     void givenShoppingCart_whenQuantityBecomesZero_thenAddOrMergeItemsShouldRemoveItem(int initialQuantity, int incrementQuantity) {
         // Given
         ShoppingCart cart = new ShoppingCart("test-cart");
-        String productName = "cheerios";
+        Product productName = Product.CHEERIOS;
         BigDecimal unitPrice = new BigDecimal("100.00");
         cart.addOrMergeItems(productName, initialQuantity, unitPrice);
 
@@ -187,7 +187,7 @@ public class ShoppingCartTest {
         cart.addOrMergeItems(productName, incrementQuantity, unitPrice);
 
         // Then
-        Map<String, CartItem> items = cart.getCartItems();
+        Map<Product, CartItem> items = cart.getCartItems();
         assertTrue(items.isEmpty());
         
     }
@@ -196,7 +196,7 @@ public class ShoppingCartTest {
     void givenShoppingCart_whenIncrementQuantityCausesNegative_thenAddOrMergeItemsShouldThrowException() {
         // Given
         ShoppingCart cart = new ShoppingCart("test-cart");
-        String productName = "cheerios";
+        Product productName = Product.CHEERIOS;
         int initialQuantity = 2;
         int overshootIncrement = -3;
         BigDecimal unitPrice = new BigDecimal("100.00");

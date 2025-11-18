@@ -2,8 +2,7 @@ package org.example.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.example.model.CartItem;
-import org.example.model.ShoppingCart;
-import org.example.service.ShoppingCartRegistry;
+import org.example.model.Product;
 import org.example.service.ShoppingCartService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -54,10 +53,10 @@ public class ShoppingCartControllerTest {
     @Test
     void givenValidRequest_whenAddProduct_thenReturnAccepted() throws Exception {
         String shoppingCartId = UUID.randomUUID().toString();
-        String productName = "cheerios";
+        Product productName = Product.CHEERIOS;
         BigDecimal unitPrice = BigDecimal.TEN;
         ShoppingCartAddRequest request =
-                new ShoppingCartAddRequest("cheerios", 2, shoppingCartId );
+                new ShoppingCartAddRequest(Product.CHEERIOS, 2, shoppingCartId );
 
         ShoppingCartResponse mockResponse =
                 new ShoppingCartResponse(
@@ -73,11 +72,11 @@ public class ShoppingCartControllerTest {
         mockMvc.perform(post("/api/v1/shopping-cart")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isAccepted())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.subtotal").value(unitPrice))
                 .andExpect(jsonPath("$.taxPayable").value(1.00))
                 .andExpect(jsonPath("$.totalPayable").value(11.00))
-                .andExpect(jsonPath("$.cartItems", hasSize(1))) // verify list size
+                .andExpect(jsonPath("$.cartItems", hasSize(1)))
                 .andExpect(jsonPath("$.cartItems[0].productName").value("cheerios"))
                 .andExpect(jsonPath("$.cartItems[0].quantity").value(2))
                 .andExpect(jsonPath("$.cartItems[0].unitPrice").value(10.00));
@@ -87,7 +86,7 @@ public class ShoppingCartControllerTest {
 
     @Test
     void givenMissingShoppingCartId_whenPostProduct_thenDefaultIdIsUsed() throws Exception {
-        String productName = "cornflakes";
+        Product productName = Product.CORNFLAKES;
         ShoppingCartAddRequest request = new ShoppingCartAddRequest(productName, 1, null);
 
         ShoppingCartResponse mockResponse = new ShoppingCartResponse(
@@ -103,12 +102,12 @@ public class ShoppingCartControllerTest {
         mockMvc.perform(post("/api/v1/shopping-cart")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isAccepted())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.subtotal").value(10.00))
                 .andExpect(jsonPath("$.taxPayable").value(1.25))
                 .andExpect(jsonPath("$.totalPayable").value(11.25))
                 .andExpect(jsonPath("$.cartItems", hasSize(1)))
-                .andExpect(jsonPath("$.cartItems[0].productName").value(productName))
+                .andExpect(jsonPath("$.cartItems[0].productName").value(productName.getProductName()))
                 .andExpect(jsonPath("$.cartItems[0].quantity").value(1))
                 .andExpect(jsonPath("$.cartItems[0].unitPrice").value(10.00));
 
@@ -120,16 +119,15 @@ public class ShoppingCartControllerTest {
     @Test
     void givenCartId_whenGetShoppingCart_thenReturnOkResponse() throws Exception {
         String shoppingCartId = UUID.randomUUID().toString();
+
         ShoppingCartResponse mockResponse = new ShoppingCartResponse(
                 new BigDecimal("20.00"),
                 new BigDecimal("2.00"),
                 new BigDecimal("22.00"),
-                List.of(new CartItem("cheerios", 1, new BigDecimal("20.00"))) // empty list
+                List.of(new CartItem(Product.CHEERIOS, 1, new BigDecimal("20.00"))) // empty list
         );
 
-
-        ShoppingCart shoppingCart = ShoppingCartRegistry.registerShoppingCart(shoppingCartId);
-        when(shoppingCartService.getCartState(shoppingCart))
+        when(shoppingCartService.getCartState(shoppingCartId))
                 .thenReturn(mockResponse);
 
         mockMvc.perform(get("/api/v1/shopping-cart")
@@ -143,7 +141,7 @@ public class ShoppingCartControllerTest {
                 .andExpect(jsonPath("$.cartItems[0].quantity").value(1))
                 .andExpect(jsonPath("$.cartItems[0].unitPrice").value(20.00));
 
-        verify(shoppingCartService).getCartState(shoppingCart);
+        verify(shoppingCartService).getCartState(shoppingCartId);
     }
 
 
@@ -155,11 +153,10 @@ public class ShoppingCartControllerTest {
                         new BigDecimal("5.00"),
                         new BigDecimal("0.50"),
                         new BigDecimal("5.50"),
-                        List.of(new CartItem("cheerios", 1, new BigDecimal("5.00")))
+                        List.of(new CartItem(Product.CHEERIOS, 1, new BigDecimal("5.00")))
                 );
 
-        ShoppingCart shoppingCart = ShoppingCartRegistry.registerShoppingCart(DEFAULT_SHOPPING_CART_ID);
-        when(shoppingCartService.getCartState(shoppingCart))
+        when(shoppingCartService.getCartState(DEFAULT_SHOPPING_CART_ID))
                 .thenReturn(mockResponse);
 
         mockMvc.perform(MockMvcRequestBuilders.get("/api/v1/shopping-cart"))
@@ -173,9 +170,6 @@ public class ShoppingCartControllerTest {
                 .andExpect(jsonPath("$.cartItems[0].unitPrice").value(5.00));
 
 
-        verify(shoppingCartService).getCartState(shoppingCart);
+        verify(shoppingCartService).getCartState(DEFAULT_SHOPPING_CART_ID);
     }
-
-
-
 }

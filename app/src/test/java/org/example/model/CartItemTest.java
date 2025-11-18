@@ -17,7 +17,7 @@ public class CartItemTest {
     @Test
     void givenProductName_whenDefaultConstructorInvoked_thenCreateNewCartItemObject() {
         // Given
-        String productName = "cheerios";
+        Product productName = Product.CHEERIOS;
 
         // When
         CartItem cartItem = new CartItem(productName);
@@ -31,7 +31,7 @@ public class CartItemTest {
     @Test
     void shouldCreateCartItemWithFullConstructor_WhenAllFieldsProvided() {
         // Given
-        String productName = "weetabix";
+        Product productName = Product.WEETABIX;
         int quantity = 2;
         BigDecimal unitPrice = new BigDecimal("999.99");
 
@@ -47,7 +47,7 @@ public class CartItemTest {
     @Test
     void givenCartItemObject_whenQuantityIsRetrieved_thenShouldReturnCorrectQuantity() {
         // Given
-        CartItem cartItem = new CartItem("weetabix", 5, BigDecimal.TEN);
+        CartItem cartItem = new CartItem(Product.WEETABIX, 5, BigDecimal.TEN);
 
         // When & Then
         assertEquals(Integer.valueOf(5), cartItem.getQuantity()); // Note: Returns Integer
@@ -57,7 +57,7 @@ public class CartItemTest {
     void givenCartItemObject_whenUnitPriceIsRetrieved_thenShouldReturnCorrectUnitPrice() {
         // Given
         BigDecimal expectedPrice = BigDecimal.TEN;
-        CartItem cartItem = new CartItem("cheerios", 1, expectedPrice);
+        CartItem cartItem = new CartItem(Product.CHEERIOS, 1, expectedPrice);
 
         // When & Then
         assertEquals(expectedPrice, cartItem.getUnitPrice());
@@ -66,7 +66,7 @@ public class CartItemTest {
     @Test
     void givenCartItemObject_whenUnitPriceIsSet_thenUpdateUnitPrice() {
         // Given
-        CartItem cartItem = new CartItem("cheerios");
+        CartItem cartItem = new CartItem(Product.CHEERIOS);
         BigDecimal newPrice = BigDecimal.ONE;
 
         // When
@@ -79,7 +79,7 @@ public class CartItemTest {
     @Test
     void givenCartItemObject_whenUnitPriceIsSetToNegative_thenThrowException() {
         // Given
-        CartItem cartItem = new CartItem("cheerios");
+        CartItem cartItem = new CartItem(Product.CHEERIOS);
         BigDecimal newPrice = new BigDecimal(-10);
 
         // When -Then
@@ -92,7 +92,7 @@ public class CartItemTest {
     @Test
     void givenCartItemObject_whenUnitPriceIsNull_thenThrowException() {
         // Given
-        CartItem cartItem = new CartItem("cheerios");
+        CartItem cartItem = new CartItem(Product.CHEERIOS);
 
         // When & Then
         assertThatThrownBy(() -> cartItem.setUnitPrice(null))
@@ -109,7 +109,7 @@ public class CartItemTest {
     })
     void givenNewQuantity_whenIncrementQuantityIsCalledWithTotalQuantityBeingPositive_thenShouldUpdateQuantity(int initialQuantity, int increment, int expectedQuantity) {
         // Given
-        CartItem cartItem = new CartItem("cheerios", initialQuantity, BigDecimal.ONE);
+        CartItem cartItem = new CartItem(Product.CHEERIOS, initialQuantity, BigDecimal.ONE);
 
         // When
         cartItem.incrementQuantity(increment);
@@ -126,7 +126,7 @@ public class CartItemTest {
     })
     void givenNewQuantity_whenIncrementQuantityIsCalledWithTotalQuantityGettingNegative_thenShouldThrowException(int initialQuantity, int increment) {
         // Given
-        CartItem cartItem = new CartItem("cheerios", initialQuantity, new BigDecimal("100.00"));
+        CartItem cartItem = new CartItem(Product.CHEERIOS, initialQuantity, new BigDecimal("100.00"));
 
         // When & Then
         assertThatThrownBy(() -> cartItem.incrementQuantity(increment))

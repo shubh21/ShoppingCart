@@ -3,15 +3,14 @@ package org.example.service.web;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
+import org.example.model.Product;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
-import org.mockito.Mockito;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
-import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClient;
 
@@ -56,7 +55,7 @@ class PriceServiceTest {
                         .addHeader("Content-Type", "application/json")
         );
 
-        BigDecimal price = priceService.getProductPrice("cheerios".toLowerCase());
+        BigDecimal price = priceService.getProductPrice(Product.CHEERIOS);
 
         assertEquals(BigDecimal.valueOf(8.43), price);
     }
@@ -65,7 +64,7 @@ class PriceServiceTest {
     @ParameterizedTest
     @NullAndEmptySource
     void givenNullOrEmptyProductName_whenGetProductPrice_thenThrowIllegalArgumentException(String productName) {
-        assertThatThrownBy(() -> priceService.getProductPrice(productName))
+        assertThatThrownBy(() -> priceService.getProductPrice(Product.fromValue(productName)))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -78,7 +77,7 @@ class PriceServiceTest {
                         .setBody("")
         );
 
-        assertThatThrownBy(() -> priceService.getProductPrice("cheerios"))
+        assertThatThrownBy(() -> priceService.getProductPrice(Product.CHEERIOS))
                 .isInstanceOf(RuntimeException.class)
                 .hasMessage("received JsonResponse is null or price is missing");
     }
@@ -93,21 +92,9 @@ class PriceServiceTest {
                         .addHeader("Content-Type", "application/json")
         );
 
-        assertThatThrownBy(() -> priceService.getProductPrice("cheerios"))
+        assertThatThrownBy(() -> priceService.getProductPrice(Product.CHEERIOS))
                 .isInstanceOf(RuntimeException.class)
                 .hasMessage("received JsonResponse is null or price is missing");
-    }
-
-    @Test
-    void givenProductNotFound_whenGetProductPrice_thenThrowException() {
-
-        mockWebServer.enqueue(new MockResponse()
-                .setResponseCode(404)
-                .setBody("{\"error\":\"not found\"}")
-                .addHeader("Content-Type", "application/json"));
-
-        assertThatThrownBy(() -> priceService.getProductPrice("unknown-product"))
-                .isInstanceOf(HttpClientErrorException.class);
     }
 
     @Test
@@ -118,7 +105,7 @@ class PriceServiceTest {
                 .setBody("{\"error\":\"something broke\"}")
                 .addHeader("Content-Type", "application/json"));
 
-        assertThatThrownBy(() -> priceService.getProductPrice("cheerios"))
+        assertThatThrownBy(() -> priceService.getProductPrice(Product.CHEERIOS))
                 .isInstanceOf(HttpServerErrorException.class);
     }
 

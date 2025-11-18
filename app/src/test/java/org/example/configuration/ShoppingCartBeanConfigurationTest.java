@@ -2,7 +2,6 @@ package org.example.configuration;
 
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.example.controller.ShoppingCartController;
 import org.example.service.CartCalculationService;
 import org.example.service.ShoppingCartService;
 import org.example.service.web.PriceService;
@@ -35,9 +34,6 @@ class ShoppingCartBeanConfigurationTest {
 
     @Mock
     private CartCalculationService cartCalculationService;
-
-    @Mock
-    private ShoppingCartService shoppingCartService;
 
     private ShoppingCartBeanConfiguration shoppingCartBeanConfiguration;
 
@@ -81,12 +77,4 @@ class ShoppingCartBeanConfigurationTest {
         assertNotNull(instance);
         assertInstanceOf(ShoppingCartService.class, instance);
     }
-
-    @Test
-    void givenShoppingCartService_checkShoppingCartControllerIsWiredCorrectly(){
-        ShoppingCartController instance = shoppingCartBeanConfiguration.shoppingCartController(shoppingCartService);
-        assertNotNull(instance);
-        assertInstanceOf(ShoppingCartController.class, instance);
-    }
-
 }

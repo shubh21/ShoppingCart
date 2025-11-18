@@ -1,3 +1,5 @@
+server:
+  port: 8081
 shoppingCart:
   priceApi:
     baseUrl: https://equalexperts.github.io

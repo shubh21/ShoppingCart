@@ -1,5 +1,6 @@
 package org.example.service;
 
+import org.example.model.Product;
 import org.example.model.ShoppingCart;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -45,7 +46,7 @@ public class CartCalculationServiceTest {
     void givenShoppingCartWithOneItem_whenCalculateCartTotals_thenReturnsCorrectTotals() {
         // Given
         ShoppingCart cart = new ShoppingCart(SHOPPING_CART_ID);
-        cart.addOrMergeItems("cheerios", 2, new BigDecimal("100.00"));
+        cart.addOrMergeItems(Product.CHEERIOS, 2, new BigDecimal("100.00"));
 
         // When
         Map<String, BigDecimal> totals = cartCalculationService.calculateCartTotals(cart);
@@ -65,8 +66,8 @@ public class CartCalculationServiceTest {
     void givenShoppingCartWithMultipleItems_whenCalculateCartTotals_thenReturnsCorrectTotals() {
         // Given
         ShoppingCart cart = new ShoppingCart(SHOPPING_CART_ID);
-        cart.addOrMergeItems("cheerios", 1, new BigDecimal("100.00")); // 100
-        cart.addOrMergeItems("weetabix", 2, new BigDecimal("50.00"));  // 100
+        cart.addOrMergeItems(Product.CHEERIOS, 1, new BigDecimal("100.00")); // 100
+        cart.addOrMergeItems(Product.WEETABIX, 2, new BigDecimal("50.00"));  // 100
 
         // When
         Map<String, BigDecimal> totals = cartCalculationService.calculateCartTotals(cart);
@@ -97,7 +98,7 @@ public class CartCalculationServiceTest {
 
 
         ShoppingCart cart = new ShoppingCart(SHOPPING_CART_ID);
-        cart.addOrMergeItems("TestItem", 1, subtotal);
+        cart.addOrMergeItems(Product.CHEERIOS, 1, subtotal);
 
         // When
         Map<String, BigDecimal> totals = cartCalculationService.calculateCartTotals(cart);
@@ -114,7 +115,7 @@ public class CartCalculationServiceTest {
         // Given
         BigDecimal preciseSubtotal = new BigDecimal("123.456789");
         ShoppingCart cart = new ShoppingCart(SHOPPING_CART_ID);
-        cart.addOrMergeItems("TestItem", 1, preciseSubtotal);
+        cart.addOrMergeItems(Product.WEETABIX, 1, preciseSubtotal);
 
         // When
         Map<String, BigDecimal> totals = cartCalculationService.calculateCartTotals(cart);

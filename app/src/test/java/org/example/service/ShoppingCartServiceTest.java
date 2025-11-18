@@ -1,22 +1,17 @@
 package org.example.service;
 
 import org.example.controller.ShoppingCartResponse;
-import org.example.model.CartItem;
+import org.example.model.Product;
 import org.example.model.ShoppingCart;
 import org.example.service.web.PriceService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
 import java.math.BigDecimal;
-import java.util.List;
 import java.util.Map;
-import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -27,7 +22,7 @@ import static org.mockito.Mockito.when;
 public class ShoppingCartServiceTest {
 
     private static final String SHOPPING_CART_ID = "my-default-shopping-cart";
-    private static final String PRODUCT_NAME = "weetabix";
+    private static final Product PRODUCT_NAME = Product.WEETABIX;
 
     @Mock
     private PriceService priceService;
@@ -46,49 +41,8 @@ public class ShoppingCartServiceTest {
         cartCalculationService = mock(CartCalculationService.class);
         shoppingCartService = new ShoppingCartService(priceService, cartCalculationService);
 
-        shoppingCart = ShoppingCartRegistry.registerShoppingCart(SHOPPING_CART_ID);
+        shoppingCart = ShoppingCartRegistry.registerOrFetchExistingShoppingCart(SHOPPING_CART_ID);
     }
-
-    @ParameterizedTest
-    @NullAndEmptySource
-    void givenNullProductName_whenAddProduct_thenThrowException(String productName) {
-        assertThatThrownBy(() -> shoppingCartService.addProduct(SHOPPING_CART_ID, productName, 1))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage(String.format("Invalid input: productName='%s'", productName));
-
-        verifyNoInteractions(priceService, cartCalculationService);
-    }
-
-
-//    @Test
-//    void givenValidProduct_whenAddProduct_thenItemAddedAndTotalsReturned() {
-//        // Given
-//        when(priceService.getProductPrice(PRODUCT_NAME))
-//                .thenReturn(BigDecimal.valueOf(2));
-//
-//        Map<String, BigDecimal> mockTotals = Map.of(
-//                "subtotal", BigDecimal.valueOf(4),
-//                "taxPayable", BigDecimal.valueOf(0.40),
-//                "totalPayable", BigDecimal.valueOf(4.40)
-//        );
-//        when(cartCalculationService.calculateCartTotals(shoppingCart)).thenReturn(mockTotals);
-//
-//        // When
-//        ShoppingCartResponse response =
-//                shoppingCartService.addProduct(SHOPPING_CART_ID, PRODUCT_NAME, 2);
-//
-//        // Then
-//        assertEquals(BigDecimal.valueOf(4), response.subtotal());
-//        assertEquals(BigDecimal.valueOf(0.40), response.taxPayable());
-//        assertEquals(BigDecimal.valueOf(4.40), response.totalPayable());
-//
-//        List<CartItem> items = response.cartItems();
-//        assertEquals(PRODUCT_NAME, items.get(0).getProductName());
-//        assertEquals(2, items.get(0).getQuantity());
-//
-//        verify(priceService).getProductPrice(PRODUCT_NAME);
-//        verify(cartCalculationService).calculateCartTotals(shoppingCart);
-//    }
 
     @Test
     void givenExistingItem_whenAddProduct_thenQuantitiesMerged() {
@@ -131,7 +85,7 @@ public class ShoppingCartServiceTest {
 
         // when
         ShoppingCartResponse response =
-                shoppingCartService.getCartState(shoppingCart);
+                shoppingCartService.getCartState(shoppingCart.getCartId());
 
         // then
         assertEquals(BigDecimal.valueOf(3), response.subtotal());
@@ -154,7 +108,7 @@ public class ShoppingCartServiceTest {
 
         // when
         ShoppingCartResponse response =
-                shoppingCartService.getCartState(shoppingCart);
+                shoppingCartService.getCartState(SHOPPING_CART_ID);
 
         // then
         assertEquals(BigDecimal.ZERO, response.subtotal());

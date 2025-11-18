@@ -1,6 +1,7 @@
 package org.example.controller;
 
 import org.example.model.CartItem;
+import org.example.model.Product;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -24,7 +25,7 @@ class ShoppingCartResponseTest{
         BigDecimal tax = new BigDecimal("12.50");
         BigDecimal total = new BigDecimal("11.25");
         List<CartItem> cartItems = List.of(
-                new CartItem("cheerios", 1, new BigDecimal("10.00")));
+                new CartItem(Product.CHEERIOS, 1, new BigDecimal("10.00")));
 
         // When
         ShoppingCartResponse response = new ShoppingCartResponse(subtotal, tax, total, cartItems);
@@ -77,7 +78,7 @@ class ShoppingCartResponseTest{
         BigDecimal tax = new BigDecimal("12.50");
         BigDecimal total = new BigDecimal("11.25");
         List<CartItem> cartItems = List.of(
-                new CartItem("cheerios", 1, new BigDecimal("10.00"))
+                new CartItem(Product.CHEERIOS, 1, new BigDecimal("10.00"))
         );
 
         // When
@@ -94,8 +95,8 @@ class ShoppingCartResponseTest{
         BigDecimal subtotal = new BigDecimal("10.00");
         BigDecimal tax = new BigDecimal("12.50");
         BigDecimal total = new BigDecimal("11.25");
-        List<CartItem> cartItems1 = List.of(new CartItem("cheerios", 1, new BigDecimal("10.00")));
-        List<CartItem> cartItems2 = List.of(new CartItem("weetabix", 1, new BigDecimal("10.00")));
+        List<CartItem> cartItems1 = List.of(new CartItem(Product.CHEERIOS, 1, new BigDecimal("10.00")));
+        List<CartItem> cartItems2 = List.of(new CartItem(Product.WEETABIX, 1, new BigDecimal("10.00")));
 
         // When
         ShoppingCartResponse response1 = new ShoppingCartResponse(subtotal, tax, total, cartItems1);
@@ -113,7 +114,7 @@ class ShoppingCartResponseTest{
         BigDecimal tax = new BigDecimal("12.50");
         BigDecimal total = new BigDecimal("11.25");
         List<CartItem> cartItems = List.of(
-                new CartItem("cheerios", 1, new BigDecimal("10.00"))
+                new CartItem(Product.CHEERIOS, 1, new BigDecimal("10.00"))
         );
 
         // When
@@ -132,7 +133,7 @@ class ShoppingCartResponseTest{
         BigDecimal tax2 = new BigDecimal("25.00");
         BigDecimal total = new BigDecimal("11.25");
         List<CartItem> cartItems = List.of(
-                new CartItem("cheerios", 1, new BigDecimal("10.00"))
+                new CartItem(Product.CHEERIOS, 1, new BigDecimal("10.00"))
         );
 
         // When
@@ -151,7 +152,7 @@ class ShoppingCartResponseTest{
         BigDecimal total1 = new BigDecimal("11.25");
         BigDecimal total2 = new BigDecimal("12.50");
         List<CartItem> cartItems = List.of(
-                new CartItem("cheerios", 1, new BigDecimal("10.00"))
+                new CartItem(Product.CHEERIOS, 1, new BigDecimal("10.00"))
         );
 
         // When
@@ -168,10 +169,10 @@ class ShoppingCartResponseTest{
         BigDecimal subtotal = new BigDecimal("20");
         BigDecimal tax = new BigDecimal("12.50");
         BigDecimal total = new BigDecimal("25");
-        List<CartItem> cartItems1 = List.of(new CartItem("cheerios", 1, new BigDecimal("10.00")),
-                new CartItem("weetabix", 1, new BigDecimal("10")));
-        List<CartItem> cartItems2 = List.of(new CartItem("weetabix", 1, new BigDecimal("10.00")),
-                new CartItem("cheerios", 1, new BigDecimal("10.00")));
+        List<CartItem> cartItems1 = List.of(new CartItem(Product.CHEERIOS, 1, new BigDecimal("10.00")),
+                new CartItem(Product.WEETABIX, 1, new BigDecimal("10")));
+        List<CartItem> cartItems2 = List.of(new CartItem(Product.WEETABIX, 1, new BigDecimal("10.00")),
+                new CartItem(Product.CHEERIOS, 1, new BigDecimal("10.00")));
 
         // When
         ShoppingCartResponse response1 = new ShoppingCartResponse(subtotal, tax, total, cartItems1);

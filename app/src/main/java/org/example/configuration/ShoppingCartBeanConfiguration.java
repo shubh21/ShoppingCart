@@ -1,7 +1,6 @@
 package org.example.configuration;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.example.controller.ShoppingCartController;
 import org.example.service.CartCalculationService;
 import org.example.service.ShoppingCartService;
 import org.example.service.web.PriceService;
@@ -51,8 +50,4 @@ public class ShoppingCartBeanConfiguration {
         return new ShoppingCartService(itemPriceClient, cartCalculationService);
     }
 
-    @Bean
-    ShoppingCartController shoppingCartController(ShoppingCartService shoppingCartService ){
-        return new ShoppingCartController(shoppingCartService);
-    }
 }

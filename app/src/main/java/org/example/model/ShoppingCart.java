@@ -11,7 +11,7 @@ import java.util.UUID;
 public class ShoppingCart {
 
     private final String cartId;
-    private final Map<String, CartItem> cartItems;
+    private final Map<Product, CartItem> cartItems;
 
     public ShoppingCart(String cartId){
         if(Strings.isNullOrEmpty(cartId)){
@@ -21,7 +21,7 @@ public class ShoppingCart {
         this.cartItems = new HashMap<>();
     }
 
-    public Map<String, CartItem> getCartItems() {
+    public Map<Product, CartItem> getCartItems() {
         return Map.copyOf(cartItems);
     }
 
@@ -29,11 +29,7 @@ public class ShoppingCart {
         return this.cartId;
     }
 
-    public void addOrMergeItems( String productName, int quantity, BigDecimal unitPrice){
-
-        if(Strings.isNullOrEmpty(productName)){
-            throw new IllegalArgumentException(String.format("Invalid product name :%s",productName));
-        }
+    public void addOrMergeItems(Product productName, int quantity, BigDecimal unitPrice){
 
         if(Objects.isNull(unitPrice) || unitPrice.compareTo(BigDecimal.ZERO)<0){
             throw new IllegalArgumentException(String.format("Invalid unit price of product %s , %s", productName, unitPrice));

@@ -1,15 +1,14 @@
 package org.example.service.web;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.google.common.base.Strings;
-import org.springframework.stereotype.Component;
+import org.example.model.Product;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.math.BigDecimal;
 import java.net.URI;
 import java.util.Objects;
 
-@Component
 public class PriceService {
 
     private final RestClient restClient;
@@ -22,14 +21,11 @@ public class PriceService {
         this.productPriceEndpoint = productPriceEndpoint;
     }
 
-    public BigDecimal getProductPrice(String productName) {
+    public BigDecimal getProductPrice(Product product) {
 
-        if(Strings.isNullOrEmpty(productName)){
-            throw new IllegalArgumentException(String.format("Invalid product name :%s", productName));
-        }
-
-
-        URI uri = URI.create(priceApiBaseUrl.concat(productPriceEndpoint.replace("{product}", productName.toLowerCase())));
+        URI uri = UriComponentsBuilder.fromUriString(priceApiBaseUrl)
+                .path(productPriceEndpoint)
+                .buildAndExpand(product.getProductName().toLowerCase()).encode().toUri();
 
         JsonNode jsonResponse =  restClient.get().uri(uri)
                                     .retrieve()
@@ -39,7 +35,9 @@ public class PriceService {
         if(Objects.isNull(jsonResponse) || Objects.isNull(jsonResponse.get("price"))){
             throw new RuntimeException("received JsonResponse is null or price is missing");
         }
-
+        if(!jsonResponse.get("price").isNumber()){
+            throw new RuntimeException("invalid price");
+        }
         return jsonResponse.get("price").decimalValue();
     }
 }

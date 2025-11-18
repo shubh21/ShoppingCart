@@ -1,12 +1,11 @@
 package org.example.service;
 
 import org.example.model.ShoppingCart;
-import org.springframework.stereotype.Service;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Map;
 
-@Service
 public class CartCalculationService {
 
     private final BigDecimal taxRate;

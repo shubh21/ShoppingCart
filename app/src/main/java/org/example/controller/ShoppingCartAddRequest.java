@@ -1,16 +1,13 @@
 package org.example.controller;
 
-import jakarta.validation.constraints.AssertTrue;
-import jakarta.validation.constraints.NotBlank;
+import org.example.configuration.NotZero;
+import org.example.model.Product;
 
 public record ShoppingCartAddRequest(
-        @NotBlank(message = "Product name cannot be blank")
-        String productName,
+        Product productName,
+
+        @NotZero(message = "Quantity can not be Zero/0")
         int quantity,
+
         String shoppingCartId
-) {
-        @AssertTrue(message = "Quantity cannot be zero")
-        public boolean isQuantityNotZero() {
-                return quantity != 0;
-        }
-}
+){}
